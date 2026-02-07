@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hotel Rooms</title>
+</head>
+<body>
+
+<h2>Add Room</h2>
+
+<label>Room Number:</label><br>
+<input type="text" id="roomNumber"><br><br>
+
+<label>Type:</label><br>
+<input type="text" id="type"><br><br>
+
+<label>Price:</label><br>
+<input type="number" id="price"><br><br>
+
+<button onclick="addRoom()">Add Room</button>
+
+<hr>
+
+<h2>All Rooms</h2>
+<button onclick="loadRooms()">Load Rooms</button>
+
+<ul id="roomsList"></ul>
+
+<script>
+    function addRoom() {
+        const room = {
+            roomNumber: document.getElementById("roomNumber").value,
+            type: document.getElementById("type").value,
+            price: document.getElementById("price").value
+        };
+
+        fetch("/rooms", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(room)
+        })
+            .then(response => response.json())
+            .then(data => {
+                alert("Room added!");
+                loadRooms();
+            });
+    }
+
+    function loadRooms() {
+        fetch("/rooms")
+            .then(response => response.json())
+            .then(data => {
+                const list = document.getElementById("roomsList");
+                list.innerHTML = "";
+
+                data.forEach(room => {
+                    const li = document.createElement("li");
+                    li.textContent =
+                        "ID: " + room.id +
+                        ", Number: " + room.roomNumber +
+                        ", Type: " + room.type +
+                        ", Price: " + room.price;
+                    list.appendChild(li);
+                });
+            });
+    }
+</script>
+
+</body>
+</html>
